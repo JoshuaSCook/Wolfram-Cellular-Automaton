@@ -32,8 +32,8 @@ CONFIG = SimulationConfig()
 # SETUP AND PHYSICS CALCULATIONS METHODS
 # ==============================================================================
 
-def get_6bit_binary(number):
-    return f"{number:06b}"
+def get_8bit_binary(number):
+    return f"{number:08b}"
 
 def init_state():
     initial_state = np.zeros(CONFIG.CELL_COUNT)
@@ -45,7 +45,8 @@ def init_state():
 class automaton:
     """  """
     def __init__(self, initial_state, rule):
-        self.rule_binary = get_6bit_binary(rule)
+        self.rule_binary = get_8bit_binary(rule)
+        print(self.rule_binary)
         self.automaton = np.zeros((CONFIG.SCREEN_HEIGHT // CONFIG.CELL_SIZE, CONFIG.SCREEN_WIDTH // CONFIG.CELL_SIZE), dtype=np.uint8)
         self.automaton[0] = initial_state
         print(self.automaton)
@@ -82,9 +83,6 @@ class Simulation:
 
         ## Get everything initiated and set up here (one time events)
         rule = 30
-        rule_binary = get_6bit_binary(rule)
-        print(type(rule_binary))
-        print(rule_binary)
 
         initial_state = init_state()
         self.automaton_state = automaton(initial_state, rule)
