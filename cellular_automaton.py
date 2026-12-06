@@ -24,7 +24,6 @@ class SimulationConfig:
     SCREEN_WIDTH: int = CELL_COUNT * CELL_SIZE
     SCREEN_HEIGHT: int = GENERATIONS * CELL_SIZE
 
-
 CONFIG = SimulationConfig()
 
 
@@ -147,7 +146,6 @@ class Simulation:
                 if event.key == pygame.K_DOWN:
                     self.automaton_state.randomize_state()
 
-        
     # RENDERING
     # ==========================================================================
     def render(self):
