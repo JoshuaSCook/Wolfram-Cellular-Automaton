@@ -34,21 +34,22 @@ CONFIG = SimulationConfig()
 
 def get_8bit_binary(number):
     """ takes an int number and returns a reversed order binary representation
-    as a string.
-    """
+        as a string.
+        """
     conversion = f"{number:08b}"
     flipped = conversion[::-1]
     return flipped
 
 class automaton:
     """ Automaton class that contains the 2d array. Its size is defined to fit
-    with the screen size and cell size. The first row represents the seed, while
-    all subsequent rows represent the subsequent generations. This class handles
-    both the initialization (setting up the empty array and creating the seed
-    row) as well as the updating of all subsequent generations according to the
-    given rule and seed row. There are 2 methods to generate a seed: an empty
-    row containing a single centralized 1, or a row of randomized 1s and 0s.
-    """
+        with the screen size and cell size. The first row represents the seed,
+        while all subsequent rows represent the subsequent generations. This
+        class handles both the initialization (setting up the empty array and
+        creating the seed row) as well as the updating of all subsequent
+        generations according to the given rule and seed row. There are 2
+        methods to generate a seed: an empty row containing a single centralized
+        1, or a row of randomized 1s and 0s.
+        """
     def __init__(self, rule):
         """ Initialize the formatted rule and automaton array. """
         self.rule_binary = get_8bit_binary(rule)
@@ -71,12 +72,12 @@ class automaton:
 
     def update_cells(self):
         """ Takes the automaton array --> For each cell in each generation after
-        the seed (i=0):
-            1. Find left, center and right cells from parent gen
-            2. Convert 3 bit binary into number, 'base10' (0-7)
-            3. Use n as an index to point to value in rule
-            4. set cell to new value
-        """
+            the seed (i=0):
+                1. Find left, center and right cells from parent gen
+                2. Convert 3 bit binary into number, 'base10' (0-7)
+                3. Use n as an index to point to value in rule
+                4. set cell to new value
+            """
         index = 1
         while index < len(self.automaton):
             parent_index = index - 1
@@ -98,10 +99,10 @@ class automaton:
 # ==============================================================================
 class Simulation:
     """ Execution of sim initiation, logic, math operations, rendering and main 
-    run loop.
-    """
+        run loop.
+        """
     def __init__(self):
-        """ Initialize pygame """
+        """ Initialize pygame. """
         pygame.init()
         self.screen = pygame.display.set_mode((CONFIG.SCREEN_WIDTH, CONFIG.SCREEN_HEIGHT))
         pygame.display.set_caption("WOLFRAM'S CELLULAR AUTOMATON: " + str(CONFIG.SCREEN_WIDTH) + " x " + str(CONFIG.SCREEN_HEIGHT))
@@ -150,16 +151,16 @@ class Simulation:
     # RENDERING
     # ==========================================================================
     def render(self):
-        """  """
+        """ Render all objects: colored blocks and rule text. """
         self.screen.fill(CONFIG.BLACK)
 
+        # Render cells with value = 1 with a colored block
         for r in range(CONFIG.GENERATIONS):
             for c in range(CONFIG.CELL_COUNT):
                 if self.automaton_state.automaton[r][c] == 1:
                     pygame.draw.rect(
                         self.screen,
                         CONFIG.BLUE,
-                        # FIXED: Column index maps to X axis, Row index maps to Y axis
                         ((c * CONFIG.CELL_SIZE), (r * CONFIG.CELL_SIZE), CONFIG.CELL_SIZE, CONFIG.CELL_SIZE),
                     )
 
