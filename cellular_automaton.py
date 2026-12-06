@@ -11,16 +11,16 @@ import random
 @dataclass(frozen=True)
 class SimulationConfig:
     """ Sets the global simulation configuation settings. """
-    FPS: int = 60
+    FPS: int = 30
     BLACK: tuple = (0, 0, 0)
     WHITE: tuple = (255, 255, 255)
     RED: tuple = (255, 0, 0)
     GREEN: tuple = (0, 255, 0)
     BLUE: tuple = (0, 0, 255)
 
-    CELL_COUNT = 10
-    GENERATIONS: int = 8
-    CELL_SIZE = 100
+    CELL_COUNT = 70
+    GENERATIONS: int = 40
+    CELL_SIZE = 10
     SCREEN_WIDTH: int = CELL_COUNT * CELL_SIZE
     SCREEN_HEIGHT: int = GENERATIONS * CELL_SIZE
 
@@ -33,34 +33,39 @@ CONFIG = SimulationConfig()
 # ==============================================================================
 
 def get_8bit_binary(number):
-    return f"{number:08b}"
+    conversion = f"{number:08b}"
+    flipped = conversion[::-1]
+    return flipped
 
 def init_state():
+    """ Returns a list of random 1's and 0's to fill the first (seed) row. """
     initial_state = np.zeros(CONFIG.CELL_COUNT)
     for i in range(len(initial_state)):
         initial_state[i] = random.choice([0, 1])
-    
     return initial_state
 
 class automaton:
     """  """
     def __init__(self, initial_state, rule):
         self.rule_binary = get_8bit_binary(rule)
-        print(self.rule_binary)
         self.automaton = np.zeros((CONFIG.SCREEN_HEIGHT // CONFIG.CELL_SIZE, CONFIG.SCREEN_WIDTH // CONFIG.CELL_SIZE), dtype=np.uint8)
         self.automaton[0] = initial_state
-        print(self.automaton)
 
-    def determine_next_generation(self, previous_generation):
-        next_generation = np.zeros(CONFIG.CELL_COUNT)
-        N = CONFIG.CELL_COUNT
-        for i in range(len(next_generation)):
-            left = previous_generation[(i-1) % N]
-            center = previous_generation[i]
-            right = previous_generation[(i+1) % N]
-            n = (left * 4) + (center * 2) + (right * 1)
-            next_generation[i] = int(n)
-        return next_generation
+
+    def update_cells(self):
+        index = 1
+        while index < len(self.automaton):
+            parent_index = index - 1
+
+            N = CONFIG.CELL_COUNT
+            child = np.zeros(N)
+            for i in range(len(child)):
+                left = self.automaton[parent_index][(i-1) % N]
+                center = self.automaton[parent_index][i]
+                right = self.automaton[parent_index][(i+1) % N]
+                base10 = (left * 4) + (center * 2) + (right * 1)
+                self.automaton[index][i] = int(self.rule_binary[base10])
+            index += 1
 
 
 # ==============================================================================
@@ -82,19 +87,20 @@ class Simulation:
         self.font = pygame.font.SysFont("Monospace", 14)
 
         ## Get everything initiated and set up here (one time events)
-        rule = 30
+        self.rule = 30
 
         initial_state = init_state()
-        self.automaton_state = automaton(initial_state, rule)
+        self.automaton_state = automaton(initial_state, self.rule)
 
         # for gen in range(CONFIG.GENERATIONS):
-        next = self.automaton_state.determine_next_generation(self.automaton_state.automaton[0])
-        print(next)
+        self.automaton_state.update_cells()
 
     # EVENT HANDLERS
     # ==========================================================================
     def handle_events(self):
         """ Event handlers (button presses and mouse clicks). """
+        pygame.key.set_repeat(400, 100)
+
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 self.running = False
@@ -103,13 +109,21 @@ class Simulation:
                 x, y = pygame.mouse.get_pos()  # Get the mouse position
                 print(f'Mouse clicked at: x = {x}, y = {y}')  # Print coordinates
 
-        keys = pygame.key.get_pressed()
-        
-        if keys[pygame.K_LEFT]:
-            pass
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_LEFT:
+                    if self.rule > 0:
+                        self.rule -= 1
+                        print(self.rule)
+                        self.automaton_state.rule_binary = get_8bit_binary(self.rule)
+                        self.automaton_state.update_cells()
 
-        if keys[pygame.K_RIGHT]:
-            pass
+                if event.key == pygame.K_RIGHT:
+                    if self.rule < 255:
+                        self.rule += 1
+                        print(self.rule)
+                        self.automaton_state.rule_binary = get_8bit_binary(self.rule)
+                        self.automaton_state.update_cells()
+
 
     # UPDATING STATE
     # ==========================================================================
@@ -129,7 +143,7 @@ class Simulation:
                 if self.automaton_state.automaton[r][c] == 1:
                     pygame.draw.rect(
                         self.screen,
-                        (255, 0, 0),
+                        CONFIG.WHITE,
                         # FIXED: Column index maps to X axis, Row index maps to Y axis
                         ((c * CONFIG.CELL_SIZE), (r * CONFIG.CELL_SIZE), CONFIG.CELL_SIZE, CONFIG.CELL_SIZE),
                     )
