@@ -116,6 +116,8 @@ class Simulation:
         self.automaton_state = automaton(self.rule)
         self.automaton_state.init_state()
 
+        self.evolving = False
+
     # EVENT HANDLERS
     # ==========================================================================
     def handle_events(self):
@@ -145,6 +147,19 @@ class Simulation:
 
                 if event.key == pygame.K_DOWN:
                     self.automaton_state.randomize_state()
+
+                if event.key == pygame.K_t:
+                    self.evolving = not self.evolving
+
+    # PHYSICS
+    # ==========================================================================
+    def random_bit_flip(self):
+        """"""
+        random_index = random.randint(0, CONFIG.CELL_COUNT - 1)
+    
+        self.automaton_state.automaton[0][random_index] = random.choice([0, 1])
+        self.automaton_state.update_cells()
+
 
     # RENDERING
     # ==========================================================================
@@ -179,6 +194,8 @@ class Simulation:
         """ Main run loop. What to do each clock tick. """ 
         while self.running:
             self.handle_events()
+            if self.evolving == True:
+                self.random_bit_flip()
             self.render()
             self.clock.tick(CONFIG.FPS)
             
@@ -192,3 +209,6 @@ class Simulation:
 if __name__ == "__main__":
     simulation = Simulation()
     simulation.run()
+
+# FUTURE ADDITIONS
+# Render one line per frame
